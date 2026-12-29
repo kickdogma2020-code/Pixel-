@@ -1,0 +1,6 @@
+{
+  "name": "GPUPixel Studio",
+  "description": "Real-time beauty camera and portrait filter studio powered by GPUPixel v1.3.1",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
