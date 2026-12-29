@@ -17,34 +17,34 @@ val StudioTypography =
     displaySmall =
       TextStyle(
         fontFamily = ManropeFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
-        letterSpacing = (-0.5).sp,
+        fontWeight = FontWeight.Light,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.6).sp,
       ),
     headlineSmall =
       TextStyle(
         fontFamily = ManropeFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 20.sp,
         lineHeight = 26.sp,
-        letterSpacing = (-0.25).sp,
+        letterSpacing = (-0.2).sp,
       ),
     titleMedium =
       TextStyle(
         fontFamily = ManropeFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 15.sp,
         lineHeight = 20.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = 0.1.sp,
       ),
     titleSmall =
       TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-        letterSpacing = 0.1.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.35.sp,
       ),
     bodyLarge =
       TextStyle(
@@ -52,31 +52,31 @@ val StudioTypography =
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = 0.05.sp,
       ),
     bodyMedium =
       TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
-        lineHeight = 18.sp,
-        letterSpacing = 0.1.sp,
+        lineHeight = 19.sp,
+        letterSpacing = 0.15.sp,
       ),
     bodySmall =
       TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 11.sp,
-        lineHeight = 15.sp,
-        letterSpacing = 0.15.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.2.sp,
       ),
     labelLarge =
       TextStyle(
         fontFamily = ManropeFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
-        lineHeight = 18.sp,
-        letterSpacing = 0.2.sp,
+        lineHeight = 17.sp,
+        letterSpacing = 0.35.sp,
       ),
     labelMedium =
       TextStyle(
@@ -84,14 +84,15 @@ val StudioTypography =
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
-        letterSpacing = 0.25.sp,
+        letterSpacing = 0.35.sp,
       ),
     labelSmall =
       TextStyle(
         fontFamily = JetBrainsMonoFamily,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Normal,
         fontSize = 10.sp,
-        lineHeight = 14.sp,
-        letterSpacing = 0.4.sp,
+        lineHeight = 13.sp,
+        letterSpacing = 0.7.sp,
+        fontFeatureSettings = "tnum",
       ),
   )

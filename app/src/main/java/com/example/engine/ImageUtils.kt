@@ -196,21 +196,65 @@ object ImageUtils {
   }
 
   /**
-   * Flips a packed RGBA byte buffer horizontally in-place into a new array so front-camera
-   * previews feel natural as a mirror and MarsFace landmarks match the displayed orientation.
+   * Flips a packed RGBA byte buffer horizontally into [dst] (reusing pre-allocated buffers for
+   * zero GC churn in live camera mode) so front-camera previews mirror naturally.
    */
-  fun flipRgbaHorizontal(src: ByteArray, width: Int, height: Int): ByteArray {
-    val dst = ByteArray(src.size)
+  fun flipRgbaHorizontalInto(src: ByteArray, dst: ByteArray, width: Int, height: Int): ByteArray {
+    val needed = width * height * 4
+    val out = if (dst.size >= needed) dst else ByteArray(needed)
     val rowBytes = width * 4
     for (y in 0 until height) {
       val rowOffset = y * rowBytes
       for (x in 0 until width) {
         val srcIdx = rowOffset + x * 4
         val dstIdx = rowOffset + (width - 1 - x) * 4
-        dst[dstIdx] = src[srcIdx]
-        dst[dstIdx + 1] = src[srcIdx + 1]
-        dst[dstIdx + 2] = src[srcIdx + 2]
-        dst[dstIdx + 3] = src[srcIdx + 3]
+        out[dstIdx] = src[srcIdx]
+        out[dstIdx + 1] = src[srcIdx + 1]
+        out[dstIdx + 2] = src[srcIdx + 2]
+        out[dstIdx + 3] = src[srcIdx + 3]
+      }
+    }
+    return out
+  }
+
+  /**
+   * Rotates a packed RGBA buffer by 0/90/180/270 degrees in pure Kotlin as a fallback when
+   * libgpupixel.so isn't loaded (e.g. x86_64 emulator without ARM translation).
+   */
+  fun rotateRgbaFallback(src: ByteArray, width: Int, height: Int, degrees: Int): ByteArray {
+    val norm = ((degrees % 360) + 360) % 360
+    if (norm == 0) return src
+    val outW = if (norm == 90 || norm == 270) height else width
+    val outH = if (norm == 90 || norm == 270) width else height
+    val dst = ByteArray(outW * outH * 4)
+    for (y in 0 until height) {
+      for (x in 0 until width) {
+        val dstX: Int
+        val dstY: Int
+        when (norm) {
+          90 -> {
+            dstX = height - 1 - y
+            dstY = x
+          }
+          180 -> {
+            dstX = width - 1 - x
+            dstY = height - 1 - y
+          }
+          270 -> {
+            dstX = y
+            dstY = width - 1 - x
+          }
+          else -> {
+            dstX = x
+            dstY = y
+          }
+        }
+        val s = (y * width + x) * 4
+        val d = (dstY * outW + dstX) * 4
+        dst[d] = src[s]
+        dst[d + 1] = src[s + 1]
+        dst[d + 2] = src[s + 2]
+        dst[d + 3] = src[s + 3]
       }
     }
     return dst
@@ -220,7 +264,7 @@ object ImageUtils {
    * Saves a processed Bitmap to Pictures/GPUPixel Studio using MediaStore without requiring
    * broad storage permissions on Android 10+.
    */
-  fun saveBitmapToGallery(context: Context, bitmap: Bitmap): Boolean {
+  fun saveBitmapToGallery(context: Context, bitmap: Bitmap): Uri? {
     val fileName = "GPUPixel_${System.currentTimeMillis()}.jpg"
     val resolver = context.contentResolver
     val values =
@@ -236,7 +280,7 @@ object ImageUtils {
         }
       }
 
-    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
     return try {
       resolver.openOutputStream(uri)?.use { stream ->
         if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)) {
@@ -249,10 +293,10 @@ object ImageUtils {
         values.put(MediaStore.Images.Media.IS_PENDING, 0)
         resolver.update(uri, values, null, null)
       }
-      true
+      uri
     } catch (_: Exception) {
       resolver.delete(uri, null, null)
-      false
+      null
     }
   }
 }
