@@ -237,7 +237,7 @@ class GPUPixelGLRenderer(private val context: Context) : GLSurfaceView.Renderer 
     val mode = compareMode
     GLES20.glUniform1i(uCompareMode, mode)
     GLES20.glUniform1f(uSplitX, splitFraction * viewWidth.toFloat())
-    GLES20.glUniform1i(uShowDivider, if (mode == COMPARE_SPLIT) 1 else 0)
+    GLES20.glUniform1i(uShowDivider, 0)
 
     val effectiveLutMode =
       if (lut.shaderMode == 1 && loadedLutAsset == null) 0 else lut.shaderMode

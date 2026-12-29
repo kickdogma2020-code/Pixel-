@@ -38,7 +38,9 @@ object ColorGradeProcessor {
 
   /**
    * Re-tints a GPUPixel makeup texture PNG ([sourceFile]) using the target [colorArgb] while
-   * preserving its exact alpha mask and relative luminance shading, saving to [targetFile].
+   * preserving pure white (#FFFFFF) neutral background areas (GPUPixel v1.3.1 mouth.png and
+   * blusher.png are opaque RGBA PNGs with alpha=255 everywhere and use multiply blending where
+   * white means 0% coverage), saving to [targetFile].
    */
   fun tintMakeupMaskPng(sourceFile: File, targetFile: File, colorArgb: Long): Boolean {
     return try {
@@ -55,9 +57,28 @@ object ColorGradeProcessor {
       src.getPixels(pixels, 0, w, 0, 0, w, h)
       src.recycle()
 
-      val targetR = ((colorArgb shr 16) and 0xFF).toInt()
-      val targetG = ((colorArgb shr 8) and 0xFF).toInt()
-      val targetB = (colorArgb and 0xFF).toInt()
+      val targetR = ((colorArgb shr 16) and 0xFF).toFloat()
+      val targetG = ((colorArgb shr 8) and 0xFF).toFloat()
+      val targetB = (colorArgb and 0xFF).toFloat()
+
+      var maxInk = 0f
+      for (i in pixels.indices) {
+        val px = pixels[i]
+        val a = (px ushr 24) and 0xFF
+        if (a == 0) continue
+        val r = (px shr 16) and 0xFF
+        val g = (px shr 8) and 0xFF
+        val b = px and 0xFF
+        val ink = 1f - min(r, min(g, b)) / 255f
+        if (ink > maxInk) maxInk = ink
+      }
+
+      if (maxInk <= 0.005f) return false
+
+      // Preserve soft cheek blush opacity (maxInk ~0.13) vs richer lipstick pigment (maxInk ~0.84).
+      val peakBlend =
+        if (maxInk < 0.35f) (maxInk * 1.8f).coerceAtMost(0.32f)
+        else maxInk.coerceAtMost(0.92f)
 
       for (i in pixels.indices) {
         val px = pixels[i]
@@ -66,12 +87,17 @@ object ColorGradeProcessor {
         val r = (px shr 16) and 0xFF
         val g = (px shr 8) and 0xFF
         val b = px and 0xFF
-        // Blend luminance variation gently so lips/cheeks keep natural depth instead of flat fill.
-        val lum = (0.299f * r + 0.587f * g + 0.114f * b) / 255f
-        val shadeFactor = 0.65f + 0.45f * lum
-        val nr = (targetR * shadeFactor).toInt().coerceIn(0, 255)
-        val ng = (targetG * shadeFactor).toInt().coerceIn(0, 255)
-        val nb = (targetB * shadeFactor).toInt().coerceIn(0, 255)
+        val ink = 1f - min(r, min(g, b)) / 255f
+        if (ink <= 0.004f) {
+          // Keep background exact #FFFFFF so multiply blend leaves the rest of the face untouched.
+          pixels[i] = Color.argb(a, 255, 255, 255)
+          continue
+        }
+        val normalized = (ink / maxInk).coerceIn(0f, 1f)
+        val blend = normalized * peakBlend
+        val nr = (255f + (targetR - 255f) * blend).toInt().coerceIn(0, 255)
+        val ng = (255f + (targetG - 255f) * blend).toInt().coerceIn(0, 255)
+        val nb = (255f + (targetB - 255f) * blend).toInt().coerceIn(0, 255)
         pixels[i] = Color.argb(a, nr, ng, nb)
       }
 

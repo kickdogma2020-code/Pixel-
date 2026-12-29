@@ -448,7 +448,7 @@ fun PresetCard(preset: BeautyPreset, selected: Boolean, onClick: () -> Unit) {
         color = if (selected) CoralPrimary else HairlineSubtle,
       ),
     modifier =
-      Modifier.width(84.dp)
+      Modifier.width(98.dp)
         .height(98.dp)
         .semantics { this.selected = selected }
         .testTag("preset_${preset.id}"),
@@ -498,7 +498,7 @@ fun SavePresetTile(onClick: () -> Unit) {
     shape = RoundedCornerShape(18.dp),
     color = Color(0xFF181510),
     border = BorderStroke(0.9.dp, HairlineGold),
-    modifier = Modifier.width(84.dp).height(98.dp).testTag("save_custom_preset_button"),
+    modifier = Modifier.width(98.dp).height(98.dp).testTag("save_custom_preset_button"),
   ) {
     Column(
       modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
@@ -551,7 +551,7 @@ fun CustomPresetCard(
         color = if (selected) CoralPrimary else HairlineGold.copy(alpha = 0.45f),
       ),
     modifier =
-      Modifier.width(84.dp)
+      Modifier.width(98.dp)
         .height(98.dp)
         .clip(RoundedCornerShape(18.dp))
         .combinedClickable(onClick = onClick, onLongClick = onLongClick)

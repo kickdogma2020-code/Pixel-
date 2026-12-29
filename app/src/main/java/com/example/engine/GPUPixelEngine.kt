@@ -81,9 +81,14 @@ class GPUPixelEngine(private val appContext: Context) {
       val extDir = appContext.getExternalFilesDir(null)
       if (extDir != null) {
         val dir = File(extDir, "gpupixel/res")
+        dir.mkdirs()
         resDir = dir
-        backupAssetIfNeeded(File(dir, "mouth.png"), File(dir, "mouth_orig.png"))
-        backupAssetIfNeeded(File(dir, "blusher.png"), File(dir, "blusher_orig.png"))
+        // Always refresh backups & active masks directly from clean APK assets so an upgraded
+        // install immediately overwrites any previously corrupted texture file.
+        restoreAssetFromApk("mouth.png", File(dir, "mouth_orig.png"))
+        restoreAssetFromApk("mouth.png", File(dir, "mouth.png"))
+        restoreAssetFromApk("blusher.png", File(dir, "blusher_orig.png"))
+        restoreAssetFromApk("blusher.png", File(dir, "blusher.png"))
       }
 
       val source = GPUPixelSourceRawData.Create()
@@ -126,12 +131,14 @@ class GPUPixelEngine(private val appContext: Context) {
     }
   }
 
-  private fun backupAssetIfNeeded(active: File, backup: File) {
+  private fun restoreAssetFromApk(assetName: String, destination: File) {
     try {
-      if (active.exists() && !backup.exists()) {
-        active.copyTo(backup, overwrite = false)
+      appContext.assets.open(assetName).use { input ->
+        destination.outputStream().use { output -> input.copyTo(output) }
       }
-    } catch (_: Exception) {}
+    } catch (e: Exception) {
+      Log.w(TAG, "Failed to restore asset $assetName", e)
+    }
   }
 
   private fun rebuildMakeupChainIfNeeded(params: FilterParams) {
